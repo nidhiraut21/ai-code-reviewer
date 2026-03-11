@@ -1,0 +1,5 @@
+{
+  "name": "AI Code Reviewer",
+  "description": "A full-stack AI-powered code review platform that analyzes code for errors, logic, and best practices.",
+  "requestFramePermissions": []
+}
