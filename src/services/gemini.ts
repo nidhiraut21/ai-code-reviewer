@@ -1,9 +1,9 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { ReviewResult } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
-
 export async function reviewCode(code: string, language: string): Promise<ReviewResult> {
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+  
   const prompt = `Review the following ${language} code for syntax errors, logical mistakes, bad coding practices, and suggestions for improvement.
   
   Code:
@@ -57,13 +57,20 @@ export async function reviewCode(code: string, language: string): Promise<Review
       }
     });
 
+    if (!response.text) {
+      throw new Error("Empty response from AI");
+    }
+
     return JSON.parse(response.text);
   } catch (error) {
-    console.error("AI Review Error:", error);
+    console.error("AI Review Error Details:", error);
     return {
       status: 'error',
       message: "Failed to analyze code. Please try again.",
-      details: [{ type: 'logic', description: "AI service unavailable or returned invalid response." }]
+      details: [{ 
+        type: 'logic', 
+        description: error instanceof Error ? error.message : "AI service unavailable or returned invalid response." 
+      }]
     };
   }
 }
